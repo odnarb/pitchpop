@@ -76,6 +76,8 @@ The browser handles all processing. Singing mode never records mic audio. One im
 
 ## Verification
 
+After building the standalone file, run `node scripts/modes-smoke.cjs` with Playwright and Chrome to check the Sing and Beatbox switch at ten screen sizes, including phone landscape, repeated taps, history navigation and reduced motion.
+
 Run `node --test` for the audio, scoring and lesson tests. With Playwright available to Node and Chrome installed, run `node scripts/browser-smoke.cjs` against the local server for singing. Run `node scripts/beatbox-smoke.cjs` after building the standalone file for the beatbox walkthrough, recording, replay, downloads and negative checks. Set `APP_URL` to run either against a local server. The tests and screenshots use synthetic microphone streams. Physical microphones still need device testing.
 
 ## Where AI could help

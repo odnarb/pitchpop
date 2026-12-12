@@ -342,7 +342,7 @@ if (window.PitchPopAndroid) {
     if (dialog) dialog.close();
     else if (phase === 'playing' || phase === 'starting' || $('app').classList.contains('beat-active')) {
       window.pitchPopStop();
-    } else if (!$('beatbox').hidden) location.hash = 'sing';
+    } else if (!$('beatbox').hidden) switchMode('#sing');
     else return false;
     return true;
   };
@@ -355,14 +355,22 @@ function selectMode() {
   document.querySelector('dialog[open]')?.close();
   $('app').classList.toggle('beating', beat);
   $('beatbox').hidden = $('beat-tools').hidden = !beat;
-  for (const el of document.querySelectorAll('#app > main, #app > footer, header nav')) el.hidden = beat;
+  for (const el of document.querySelectorAll('#app > main, #app > footer')) el.hidden = beat;
   $('beat-mode').setAttribute('aria-pressed', beat);
   $('sing-mode').setAttribute('aria-pressed', !beat);
   $('toast').hidden = true;
   document.title = beat ? 'PitchPop · Beatbox' : 'PitchPop · Sing along';
 }
-$('beat-mode').onclick = $('landscape-beat').onclick = () => { location.hash = 'beatbox'; };
-$('sing-mode').onclick = () => { location.hash = 'sing'; };
+// A fragment navigation to an existing element can scroll it into view.
+// Switch in place, preserving shareable URLs and browser Back.
+function switchMode(hash) {
+  const active = $('beatbox').hidden ? '#sing' : '#beatbox';
+  if (hash === active) return;
+  history.pushState(null, '', hash);
+  selectMode();
+}
+$('beat-mode').onclick = () => switchMode('#beatbox');
+$('sing-mode').onclick = () => switchMode('#sing');
 window.addEventListener('hashchange', selectMode);
 selectMode();
 document.fonts.ready.then(() => stage.draw(...stage.last));
