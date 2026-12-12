@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0c091d">
+  <meta name="description" content="Sing to the beat, follow the melody and score points with your voice in PitchPop.">
+  <title>PitchPop · Sing along</title>
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="preload" href="./assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./src/style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <div id="app" data-phase="ready">
+    <header>
+      <div class="bar wrap">
+        <h1><img src="./assets/mark.svg" alt=""><span>Pitch<i>Pop</i></span></h1>
+        <nav aria-label="Songs and settings">
+          <button data-open="library" class="subtle" aria-label="Song library" title="Song library"><i data-icon="library"></i><span>Song library</span></button>
+          <button data-open="upload" class="outline upload"><i data-icon="upload"></i><span>Upload<span class="wide"> song</span></span></button>
+          <button data-open="settings" class="round" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <section class="hud wrap" aria-label="Current song and score">
+        <button id="current" data-open="library" title="Change song" aria-label="Choose another song">
+          <img id="cover" alt=""><span class="track"><strong id="title"></strong><span id="artist"></span></span><i data-icon="chevron"></i>
+        </button>
+        <div class="stats">
+          <div class="stat"><i data-icon="star"></i><div><small>Score</small><strong id="score">0</strong></div></div>
+          <div class="stat"><i data-icon="flame"></i><div><small>Streak</small><strong id="streak">0</strong></div></div>
+          <div id="multiplier" aria-label="Score multiplier" title="Every 5 notes in a row boosts your multiplier"><span>1×</span></div>
+        </div>
+      </section>
+      <section class="lyrics" aria-label="Lyrics">
+        <div id="words"></div>
+        <div id="next"></div>
+      </section>
+      <section class="field" aria-label="Pitch track">
+        <div id="feedback" role="status"></div>
+        <canvas id="lane" aria-label="Match the pink target notes as they reach the vertical line. Your pitch is shown in mint."></canvas>
+      </section>
+      <div class="legend">
+        <span><svg width="28" height="14" viewBox="0 0 28 14" fill="none"><path d="M1 9Q5 9 8 6T15 6T23 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/><circle cx="24" cy="7" r="3.5" fill="currentColor"/></svg><span id="pitch-label">Your pitch</span></span>
+        <span><b></b>Target note</span>
+      </div>
+    </main>
+
+    <footer class="wrap">
+      <div class="timeline">
+        <time id="elapsed">0:00</time>
+        <div id="progress" role="progressbar" aria-label="Song progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span></span></div>
+        <time id="duration"></time>
+      </div>
+      <div class="controls">
+        <div class="mic-info"><i data-icon="mic"></i><span id="mic-state">Mic off</span><span id="meter"></span></div>
+        <div class="transport">
+          <button id="restart" class="round" title="Restart" aria-label="Restart" hidden><i data-icon="restart"></i></button>
+          <button id="sing" class="primary"><i data-icon="mic"></i><span>Start singing</span></button>
+          <button id="listen" class="outline"><i data-icon="play"></i><span>Listen</span></button>
+          <button id="stop" class="round" title="End session" aria-label="End session" hidden><i data-icon="stop"></i></button>
+        </div>
+        <div class="sound">
+          <button id="mute" aria-label="Mute audio" title="Mute audio"><i data-icon="volume"></i></button>
+          <input id="volume" type="range" aria-label="Volume" min="0" max="100" value="80">
+          <button class="round landscape" data-open="settings" title="Settings" aria-label="Settings"><i data-icon="settings"></i></button>
+          <button class="round" data-open="help" title="How to play" aria-label="How to play"><i data-icon="help"></i></button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <dialog id="library" aria-labelledby="library-title">
+    <div class="dialog-title"><h2 id="library-title">Song library</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="tracks"></div>
+    <button class="outline full" data-open="upload"><i data-icon="upload"></i>Upload a song</button>
+  </dialog>
+
+  <dialog id="upload" aria-labelledby="upload-title">
+    <div class="dialog-title"><h2 id="upload-title">Upload a song</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p>Use a clear vocal or solo instrument. On a full mix, the guide may follow another instrument.</p>
+    <form id="import-form">
+      <input type="file" id="audio-file" accept="audio/*,.wav,.mp3,.m4a,.ogg,.flac" hidden>
+      <button type="button" class="drop" id="choose-file"><i data-icon="upload"></i><strong id="filename">Choose audio or drop it here</strong><small>MP3, WAV, M4A and more · Up to 6 min</small></button>
+      <div class="label-row"><label for="lyrics-input">Lyrics <small>Optional</small></label><button type="button" id="add-lrc">Add .lrc or .txt</button></div>
+      <input type="file" id="lrc" accept=".lrc,.txt,text/plain" hidden>
+      <textarea id="lyrics-input" rows="4" placeholder="Paste one line per phrase, or leave blank to sing note names." maxlength="30000"></textarea>
+      <p class="hint">Plain lyrics use estimated timing. Use an LRC file for timed lines.</p>
+      <div id="analysis-state" hidden><progress value="0" max="1"></progress><small>Finding notes…</small></div>
+      <p id="upload-error" role="alert"></p>
+      <button type="submit" class="primary full" disabled><i data-icon="wave"></i>Find the melody</button>
+      <small class="private"><i data-icon="lock"></i>Audio stays on this device until you reload.</small>
+    </form>
+  </dialog>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <div class="dialog-title"><h2 id="settings-title">Settings</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <label class="row">Volume<input type="range" id="master" min="0" max="100" value="80"></label>
+    <label class="row">Backing track<input type="range" id="backing" min="0" max="100" value="85"></label>
+    <label class="row">Melody guide<input type="range" id="guide" min="0" max="100" value="100"></label>
+    <label class="row"><span>Octave assist<small>Sing higher or lower in your own range.</small></span><input id="assist" type="checkbox" checked></label>
+    <label class="row"><span>Note names<small>Show the pitch beside each lane.</small></span><input id="labels" type="checkbox" checked></label>
+    <button data-open="help" class="outline full"><i data-icon="help"></i>How to play</button>
+  </dialog>
+
+  <dialog id="help" aria-labelledby="help-title">
+    <div class="dialog-title"><h2 id="help-title">How to play</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div class="tip"><i data-icon="headphones"></i><div><strong>Hear the tune</strong><p>Tap Listen to learn the melody. Use headphones so the mic only hears you.</p></div></div>
+    <div class="tip"><i data-icon="mic"></i><div><strong>Sing or hum</strong><p>Tap Start singing, allow your mic, then follow the words. Match your mint trail to the pink notes as they reach the line.</p></div></div>
+    <div class="tip"><i data-icon="star"></i><div><strong>Build a streak</strong><p>Hold the right pitch for up to 100 points per note. Every five hits in a row boosts your multiplier, up to 4×.</p></div></div>
+    <button class="primary full" data-close>Got it</button>
+    <small class="private"><i data-icon="lock"></i>Your voice is analyzed live and never saved.</small>
+  </dialog>
+
+  <dialog id="mic-error" aria-labelledby="mic-title">
+    <div class="dialog-title"><h2 id="mic-title">Mic unavailable</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p id="mic-message"></p>
+    <button id="retry" class="primary full">Try again</button>
+    <button id="listen-instead" class="outline full"><i data-icon="play"></i>Listen instead</button>
+  </dialog>
+
+  <dialog id="results" aria-labelledby="result-title">
+    <div class="dialog-title"><h2 id="result-title">Song complete</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <div class="result-body">
+      <img id="result-cover" alt=""><strong id="result-song"></strong>
+      <div class="points"><i data-icon="star"></i><b id="result-score"></b></div>
+      <small id="result-best"></small>
+      <div id="breakdown"><span>Accuracy<b></b></span><span>Notes hit<b></b></span><span>Best streak<b></b></span></div>
+      <p id="result-tip"></p>
+    </div>
+    <button id="again" class="primary full"><i data-icon="restart"></i>Sing again</button>
+    <button class="outline full" data-open="library">Choose another song</button>
+  </dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "pitchpop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sing along to original songs or a melody from your own audio",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "node scripts/standalone.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=20" }
+}
