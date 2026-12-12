@@ -8,6 +8,7 @@
     "start": "node server.js",
     "dev": "node server.js",
     "build": "node scripts/standalone.js",
+    "apk": "node scripts/android.js",
     "test": "node --test"
   },
   "engines": { "node": ">=20" }

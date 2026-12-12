@@ -239,7 +239,8 @@ function micIssue(reason) {
     SecurityError: 'Open PitchPop over HTTPS or on localhost to use the microphone.',
     NotFoundError: 'Connect a microphone, then try again.',
     NotReadableError: 'Check your input device and close other apps that may be using your mic.',
-    NotAllowedError: 'Allow microphone access in the site settings, then try again. You can also listen without a mic.',
+    NotAllowedError: window.PitchPopAndroid ? androidMicHelp
+      : 'Allow microphone access in the site settings, then try again. You can also listen without a mic.',
     NotSupportedError: 'Try a browser with microphone support, such as a recent version of Safari or Chrome.',
   }[reason] ?? 'Check the microphone selected in your browser and try again.';
   text($('mic-message'), message);
@@ -331,6 +332,21 @@ setupImport(audio, track => {
 mix();
 reset(songs[0]);
 const beats = setupBeatbox(() => audio.context(), notify);
+
+const androidMicHelp = 'Allow microphone access for PitchPop in Android Settings under Apps → PitchPop → Permissions, then try again.';
+if (window.PitchPopAndroid) {
+  $('beat-error').querySelector('p').textContent = androidMicHelp;
+  window.pitchPopStop = () => { pause(); beats.stop(); };
+  window.pitchPopBack = () => {
+    const dialog = document.querySelector('dialog[open]');
+    if (dialog) dialog.close();
+    else if (phase === 'playing' || phase === 'starting' || $('app').classList.contains('beat-active')) {
+      window.pitchPopStop();
+    } else if (!$('beatbox').hidden) location.hash = 'sing';
+    else return false;
+    return true;
+  };
+}
 
 function selectMode() {
   const beat = location.hash === '#beatbox';

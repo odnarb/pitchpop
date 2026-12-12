@@ -32,10 +32,18 @@ export function waveFile(samples, rate) {
 }
 
 function save(take) {
+  const file = waveFile(take.samples, take.rate);
+  const name = 'PitchPop-' + take.title.replace(/[^a-z0-9]+/gi, '-') + '-' + take.id + '.wav';
+  if (window.PitchPopAndroid?.saveWav) {
+    const reader = new FileReader();
+    reader.onload = () => window.PitchPopAndroid.saveWav(name, reader.result.split(',')[1]);
+    reader.readAsDataURL(file);
+    return;
+  }
   const a = document.createElement('a');
-  const url = URL.createObjectURL(waveFile(take.samples, take.rate));
+  const url = URL.createObjectURL(file);
   a.href = url;
-  a.download = 'PitchPop-' + take.title.replace(/[^a-z0-9]+/gi, '-') + '-' + take.id + '.wav';
+  a.download = name;
   document.body.append(a);
   a.click();
   a.remove();

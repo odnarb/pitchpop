@@ -14,7 +14,17 @@ With Node.js 20 or newer, run `node server.js` from this directory and open [the
 
 For a portable offline copy, run `node scripts/standalone.js` and open `dist/PitchPop.html` in a modern desktop browser. This build bundles the code, artwork, font and music in one file. Use the local server if the browser restricts microphones on local files.
 
-On a phone, the microphone needs a secure browser context. Serve the standalone HTML or the static files (`index.html`, `src/` and `assets/`) from an HTTPS host you trust. A computer's localhost link won't point to that computer on a phone.
+For a mobile browser, serve the standalone HTML or the static files (`index.html`, `src/` and `assets/`) from an HTTPS host you trust. A computer's localhost link won't point to that computer on a phone.
+
+### Android test build
+
+Open `PitchPop.apk` on an Android phone with an up-to-date Android System WebView. The APK targets Android 16 and has a minimum of Android 8. It bundles Sing, Beatbox, and all songs and artwork for offline play. Allow microphone access when you first sing or record. **Upload song** uses the system file picker. The download arrow on a take opens Android's Save dialog. Save any recordings you want to keep before leaving the app.
+
+To build locally, set `JAVA_HOME` to a JDK 17 or newer and `ANDROID_HOME` to an Android SDK with Platform 36 and Build Tools 36.0.0. Run `node scripts/android.js` from the repository root. It produces `dist/PitchPop.apk`, checks the APK signature and verifies zip alignment. No Gradle or network connection is needed once the tools are installed.
+
+The test keystore and its password are generated under `.work/android-key/` on first build. To use a separate private directory, set `PITCHPOP_KEY_DIR` before building. Keep both files private and retain them for updates. A build signed with another key requires uninstalling the old one, which clears local progress.
+
+The native shell loads bundled files under a local WebView origin and declares no internet or broad storage permissions. Back closes an open panel or stops an active round. In the Android 16 emulator, test an export by saving a beatbox take, importing that WAV in Sing and tapping **Find the melody**. Use a real phone and headphones to evaluate microphone latency and accuracy.
 
 ## Beatbox
 

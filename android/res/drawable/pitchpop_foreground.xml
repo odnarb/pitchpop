@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Keep the sparkle and waveform inside the central 66 dp safe circle. -->
+    <group
+        android:scaleX="1.2"
+        android:scaleY="1.2"
+        android:translateX="26"
+        android:translateY="27.6">
+        <path
+            android:pathData="M5.674,21 L4.565,28 M15.783,14 L12.457,35 M25.733,8 L20.665,40 M32.991,19 L31.090,31 M41.674,21 L41.199,24"
+            android:strokeWidth="6"
+            android:strokeLineCap="round">
+            <aapt:attr name="android:strokeColor">
+                <gradient
+                    android:type="linear"
+                    android:startX="2.665"
+                    android:startY="40"
+                    android:endX="43.733"
+                    android:endY="8">
+                    <item android:offset="0" android:color="#AE67FF" />
+                    <item android:offset="0.48" android:color="#FF44AA" />
+                    <item android:offset="1" android:color="#FF7977" />
+                </gradient>
+            </aapt:attr>
+        </path>
+        <path
+            android:fillColor="#FF8AC3"
+            android:pathData="M38,0 C38.95,6.1 40,7 46,8 C40,9 39,10 38,16 C37,10 36,9 30,8 C36,7 37,6 38,0 Z" />
+    </group>
+</vector>
