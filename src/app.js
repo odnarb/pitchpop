@@ -4,6 +4,7 @@ import { AudioEngine } from './audio.js';
 import { Scorer, noteName } from './scoring.js';
 import { Stage } from './stage.js';
 import { setupImport } from './import.js';
+import { setupBeatbox } from './beatbox.js';
 
 const $ = id => document.getElementById(id);
 const audio = new AudioEngine();
@@ -292,6 +293,7 @@ $('again').onclick = () => { $('results').close(); start('sing'); };
 document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
 window.addEventListener('pagehide', pause);
 document.addEventListener('keydown', e => {
+  if (!$('beatbox').hidden) return;
   if (document.querySelector('dialog[open]') || e.repeat || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.code === 'Space' && !e.target.closest('button,input')) {
     e.preventDefault();
@@ -328,4 +330,23 @@ setupImport(audio, track => {
 
 mix();
 reset(songs[0]);
+const beats = setupBeatbox(() => audio.context(), notify);
+
+function selectMode() {
+  const beat = location.hash === '#beatbox';
+  if (beat) pause();
+  else beats.stop();
+  document.querySelector('dialog[open]')?.close();
+  $('app').classList.toggle('beating', beat);
+  $('beatbox').hidden = $('beat-tools').hidden = !beat;
+  for (const el of document.querySelectorAll('#app > main, #app > footer, header nav')) el.hidden = beat;
+  $('beat-mode').setAttribute('aria-pressed', beat);
+  $('sing-mode').setAttribute('aria-pressed', !beat);
+  $('toast').hidden = true;
+  document.title = beat ? 'PitchPop · Beatbox' : 'PitchPop · Sing along';
+}
+$('beat-mode').onclick = $('landscape-beat').onclick = () => { location.hash = 'beatbox'; };
+$('sing-mode').onclick = () => { location.hash = 'sing'; };
+window.addEventListener('hashchange', selectMode);
+selectMode();
 document.fonts.ready.then(() => stage.draw(...stage.last));

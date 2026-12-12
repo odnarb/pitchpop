@@ -4,11 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0c091d">
-  <meta name="description" content="Sing to the beat, follow the melody and score points with your voice in PitchPop.">
+  <meta name="description" content="Sing, learn beatboxing, and score points with your voice in PitchPop.">
   <title>PitchPop · Sing along</title>
   <link rel="icon" href="./assets/mark.svg">
   <link rel="preload" href="./assets/outfit.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="./src/style.css">
+  <link rel="stylesheet" href="./src/beatbox.css">
   <script type="module" src="./src/app.js"></script>
 </head>
 <body>
@@ -16,11 +17,20 @@
     <header>
       <div class="bar wrap">
         <h1><img src="./assets/mark.svg" alt=""><span>Pitch<i>Pop</i></span></h1>
+        <div class="modes" role="group" aria-label="Voice training">
+          <button id="sing-mode" aria-pressed="true"><i data-icon="mic"></i>Sing</button>
+          <button id="beat-mode" aria-pressed="false"><i data-icon="wave"></i>Beatbox</button>
+        </div>
         <nav aria-label="Songs and settings">
           <button data-open="library" class="subtle" aria-label="Song library" title="Song library"><i data-icon="library"></i><span>Song library</span></button>
           <button data-open="upload" class="outline upload"><i data-icon="upload"></i><span>Upload<span class="wide"> song</span></span></button>
           <button data-open="settings" class="round" aria-label="Settings" title="Settings"><i data-icon="settings"></i></button>
         </nav>
+        <div id="beat-tools" hidden>
+          <button class="subtle" id="my-takes" title="My takes and freestyle" aria-label="My takes and freestyle"><i data-icon="tape"></i><span>My takes</span></button>
+          <button class="round" id="beat-settings" title="Beatbox settings" aria-label="Beatbox settings"><i data-icon="settings"></i></button>
+          <div id="rec-light" hidden><b></b>REC<canvas id="rec-meter" width="132" height="54" aria-label="Microphone level"></canvas></div>
+        </div>
       </div>
     </header>
 
@@ -64,6 +74,7 @@
           <button id="stop" class="round" title="End session" aria-label="End session" hidden><i data-icon="stop"></i></button>
         </div>
         <div class="sound">
+          <button class="round landscape" id="landscape-beat" title="Beatbox" aria-label="Beatbox"><i data-icon="wave"></i></button>
           <button id="mute" aria-label="Mute audio" title="Mute audio"><i data-icon="volume"></i></button>
           <input id="volume" type="range" aria-label="Volume" min="0" max="100" value="80">
           <button class="round landscape" data-open="settings" title="Settings" aria-label="Settings"><i data-icon="settings"></i></button>
@@ -71,7 +82,101 @@
         </div>
       </div>
     </footer>
+    <section id="beatbox" aria-label="Beatbox trainer" hidden>
+      <div class="beat-hero">
+        <div class="wrap">
+          <div class="beat-nav">
+            <button id="lessons-button" class="outline"><i data-icon="library"></i>Lessons<i data-icon="chevron"></i></button>
+            <button id="challenge-button"><i data-icon="bolt"></i>Beat challenge</button>
+          </div>
+          <div id="lesson-caption"></div>
+          <h2 id="technique"></h2>
+          <p id="lesson-intro"></p>
+          <button id="walkthrough"><i data-icon="book"></i>Step by step<i data-icon="right"></i></button>
+          <div id="difficulties" role="group" aria-label="Challenge difficulty" hidden></div>
+        </div>
+      </div>
+      <div class="beat-deck wrap">
+        <div class="pattern-top">
+          <div id="pattern-name"><i data-icon="wave"></i><strong id="beat-cue" role="status"></strong></div>
+          <div class="tempo">
+            <button id="slower" aria-label="Slower" title="Slower"><i data-icon="minus"></i></button>
+            <strong id="bpm"></strong>
+            <button id="faster" aria-label="Faster" title="Faster"><i data-icon="plus"></i></button>
+          </div>
+          <div id="live-score" hidden><i data-icon="star"></i><b>0</b><i data-icon="flame"></i><b>0</b></div>
+        </div>
+        <div class="pulse"><i></i></div>
+        <div id="pattern" aria-label="Beat pattern"></div>
+        <div id="sound-key"></div>
+        <div class="beat-controls">
+          <button id="level" aria-label="View level and lessons">
+            <i data-icon="bolt"></i>
+            <span><span><strong id="level-name"></strong><small id="xp"></small></span><b><i></i></b></span>
+          </button>
+          <div id="beat-actions">
+            <button id="demo" class="outline"><i data-icon="play"></i><span>Hear demo</span></button>
+            <button id="record" class="primary"><i data-icon="record"></i><span>Record take</span></button>
+          </div>
+          <button id="next-lesson"><span>Next lesson</span><i data-icon="right"></i></button>
+        </div>
+      </div>
+    </section>
   </div>
+
+  <dialog id="lesson-list" class="beat-dialog" aria-labelledby="lessons-label">
+    <div class="dialog-title"><h2 id="lessons-label">Beatbox lessons</h2><button class="round" data-close aria-label="Close"><i data-icon="close"></i></button></div>
+    <p id="progress-summary"></p>
+    <div id="lesson-rows"></div>
+  </dialog>
+  <dialog id="beat-guide" class="beat-dialog" aria-labelledby="guide-title">
+    <div class="dialog-title"><strong id="step-caption"></strong><button class="round" data-close aria-label="Close"><i data-icon="close"></i></button></div>
+    <div id="step-progress"></div>
+    <button id="step-sample" aria-label="Play sound example"><span></span><i data-icon="volume"></i></button>
+    <h2 id="guide-title"></h2><p id="guide-tip"></p>
+    <div class="dialog-actions">
+      <button class="outline" id="back-step">Back</button>
+      <button class="primary" id="next-step"><span></span><i data-icon="right"></i></button>
+    </div>
+  </dialog>
+  <dialog id="beat-options" class="beat-dialog" aria-labelledby="beat-settings-title">
+    <div class="dialog-title"><h2 id="beat-settings-title">Beatbox settings</h2><button class="round" data-close aria-label="Close"><i data-icon="close"></i></button></div>
+    <label class="row">Playback volume<input type="range" id="beat-volume" min="0" max="100" value="80"></label>
+    <label class="row"><span>Metronome<small>Keep the click going after the count-in.</small></span><input type="checkbox" id="click-track" checked></label>
+    <label class="row"><span>Mic delay <output id="delay-text">0 ms</output><small>Increase if your hits consistently register late.</small></span><input type="range" id="beat-delay" min="0" max="300" value="0" step="10"></label>
+    <div class="tip"><i data-icon="headphones"></i><p>Use headphones. After four clicks, make each sound as its tile lights up. A dash means rest.</p></div>
+    <div class="tip"><i data-icon="wave"></i><p>Scoring estimates kick, hat and snare sounds. Both hats count as hats. PF and K count as snares.</p></div>
+    <small>Earn up to 50 XP per round plus 10 XP for the first scoring take on a pattern. Level up every 100 XP.</small>
+  </dialog>
+  <dialog id="takes" class="beat-dialog" aria-labelledby="takes-title">
+    <div class="dialog-title"><h2 id="takes-title">My takes</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p>Your last five takes stay in this tab. Download a take to keep it after a reload.</p>
+    <div id="take-list"></div>
+    <button id="freestyle" class="primary full"><i data-icon="record"></i>Record freestyle</button>
+    <small class="private">Up to 30 seconds · No backing track</small>
+  </dialog>
+  <dialog id="beat-results" class="beat-dialog" aria-labelledby="beat-result-title">
+    <div class="dialog-title"><h2 id="beat-result-title"></h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <strong id="take-label"></strong>
+    <div class="take-player">
+      <button id="take-play" class="round" aria-label="Play recording"><i data-icon="play"></i></button>
+      <canvas id="beat-wave" height="80" width="600" aria-label="Recording waveform"></canvas>
+      <time id="take-duration"></time>
+      <button id="save-take" class="round" aria-label="Download WAV" title="Download WAV"><i data-icon="download"></i></button>
+    </div>
+    <div id="take-stats"></div>
+    <div id="take-grid"></div>
+    <small id="take-hint">Tap a hit to check its sound and timing.</small>
+    <p id="beat-advice"></p>
+    <div id="reward"></div>
+    <div class="dialog-actions"><button id="try-beat" class="outline"><i data-icon="restart"></i>Retry</button><button id="continue-beat" class="primary"></button></div>
+  </dialog>
+  <dialog id="beat-error" class="beat-dialog" aria-labelledby="beat-error-title">
+    <div class="dialog-title"><h2 id="beat-error-title">Mic unavailable</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
+    <p>Allow microphone access in this browser, then check that your input device is connected. Use HTTPS or localhost if the browser blocks recording.</p>
+    <button class="primary full" id="beat-retry">Try again</button>
+    <button class="outline full" data-close>Back to practice</button>
+  </dialog>
 
   <dialog id="library" aria-labelledby="library-title">
     <div class="dialog-title"><h2 id="library-title">Song library</h2><button data-close class="round" aria-label="Close"><i data-icon="close"></i></button></div>
@@ -112,7 +217,7 @@
     <div class="tip"><i data-icon="mic"></i><div><strong>Sing or hum</strong><p>Tap Start singing, allow your mic, then follow the words. Match your mint trail to the pink notes as they reach the line.</p></div></div>
     <div class="tip"><i data-icon="star"></i><div><strong>Build a streak</strong><p>Hold the right pitch for up to 100 points per note. Every five hits in a row boosts your multiplier, up to 4×.</p></div></div>
     <button class="primary full" data-close>Got it</button>
-    <small class="private"><i data-icon="lock"></i>Your voice is analyzed live and never saved.</small>
+    <small class="private"><i data-icon="lock"></i>Singing mode never saves your voice.</small>
   </dialog>
 
   <dialog id="mic-error" aria-labelledby="mic-title">

@@ -16,7 +16,7 @@ for (const file of readdirSync(new URL('../src/', import.meta.url))) {
   imports['pitchpop/' + file] = data('text/javascript', embed(module));
 }
 const html = embed(read('index.html'))
-  .replace('<link rel="stylesheet" href="./src/style.css">', () => '<style>' + embed(read('src/style.css')) + '</style>')
+  .replace(/<link rel="stylesheet" href="\.\/(src\/[\w-]+\.css)">/g, (_, file) => '<style>' + embed(read(file)) + '</style>')
   .replace('<script type="module" src="./src/app.js"></script>', () =>
     '<script type="importmap">' + JSON.stringify({imports}) + '</script>\n' +
     '  <script type="module">import "pitchpop/app.js"</script>')

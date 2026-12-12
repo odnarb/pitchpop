@@ -77,7 +77,7 @@ async function checkMenus(browser) {
   const p = await browser.newPage({ viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await inspect(p);
   await shot(p, 'home');
-  await p.click('nav [data-open="library"]');
+  await p.click('#current');
   await shot(p, 'library');
   await p.click('#tracks button:nth-child(2)');
   assert.equal(await p.textContent('#title'), 'Sunday Honey');

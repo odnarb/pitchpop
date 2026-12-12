@@ -1,6 +1,10 @@
 # PitchPop artwork
 
-The five original images were generated with the built-in ImageGen tool and packaged as WebP files for the web app. The prompts below correspond to the files in `assets/`.
+The six original images were generated with the built-in ImageGen tool and packaged as WebP files for the web app. The prompts below correspond to the files in `assets/`.
+
+## beatbox.webp
+
+Use case: stylized-concept. Asset type: an extra wide full bleed 2.7:1 illustrated banner for a professional music game. No text, NO writing. Dramatic close up of an original cool male beatboxer with brown skin in his mid twenties performing into a black handheld wired microphone cupped in one hand, in three quarter profile facing LEFT. Cropped from chest upwards, streetwear, loose violet-blue hoodie, chunky glossy black headphones around his neck, black baseball cap worn backwards over short dark curls with electric pink edge light. Passionate concentrated expression with eyes closed, microphone right in front of the mouth, well drawn anatomy, cinematic lighting. On the right third behind him a dynamic spray of luminous hot pink and cyan comic brush strokes, exciting musical energy, scattered four-pointed stars and streaks of light. Stylized nighttime urban rooftops with distant blocky deep violet buildings and tiny pink windows at bottom. The left half MUST be nearly empty very dark ink-purple night sky negative space, calm and dark at left where game text will be overlaid later. The character is centered at 73% horizontal position, fully contained within the right half, top of hat visible with head room, cropped below his chest. Far right has energetic paint splatters and geometric strokes. High-end bold graphic vector illustration meets hand-drawn modern Japanese anime key art. Ultra crisp, edgy, neon synthwave. Deep ink shadows, sharp vibrant pink and mint rim light, blueberry purple, dark night magenta. Avoid photorealism. No text, no letters, no logo, no frames, no UI, no symbols, no posters, no written graffiti, no border.
 
 ## stage-portrait.webp
 

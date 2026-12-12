@@ -1,10 +1,12 @@
 # PitchPop
 
-A mobile-friendly singing game. Match the pink notes with your voice, watch your pitch in mint, and build a streak. Three original songs include synthesized backing tracks, a melody guide, and timed lyrics.
+A mobile-friendly game for singing and beatboxing. Match a melody, learn vocal percussion or put your timing to the test with a 24-hit beat challenge.
+
+![Beatbox practice, challenge and take results](docs/beatbox-mobile.webp)
 
 ![Song selection, singing and results in the mobile layout](docs/mobile.webp)
 
-[Desktop gameplay](docs/desktop.webp) · [Start screen](docs/start.webp) · [Live pitch](docs/play.webp) · [Song import](docs/upload.webp)
+[Beatbox](docs/beatbox-desktop.webp) · [Singing](docs/desktop.webp) · [Start screen](docs/start.webp) · [Live pitch](docs/play.webp) · [Song import](docs/upload.webp)
 
 ## Play
 
@@ -13,6 +15,22 @@ With Node.js 20 or newer, run `node server.js` from this directory and open [the
 For a portable offline copy, run `node scripts/standalone.js` and open `dist/PitchPop.html` in a modern desktop browser. This build bundles the code, artwork, font and music in one file. Use the local server if the browser restricts microphones on local files.
 
 On a phone, the microphone needs a secure browser context. Serve the standalone HTML or the static files (`index.html`, `src/` and `assets/`) from an HTTPS host you trust. A computer's localhost link won't point to that computer on a phone.
+
+## Beatbox
+
+Select **Beatbox** or open the [trainer](http://127.0.0.1:5173/#beatbox). Try the 15 lessons in order or go straight to a specific sound with **Lessons**.
+
+1. **Step by step** breaks each technique into three short exercises. Tap the big letter to hear a synthesized reference. You can also tap any sound in the practice pattern.
+2. **Hear demo** plays the whole pattern. Slow it down with the minus button. Numbers mark the pulse. The symbols between numbers divide the beat into smaller steps. A dash is a rest.
+3. **Record take** starts with four clicks. Match the sounds as their tiles light up. The first lesson uses a B kick, a T hi-hat and a K snare. Try headphones to keep the click out of your recording.
+4. Replay your take and tap individual hits to check the detected sound and timing. If every hit shows a similar late offset, increase mic delay in **Beatbox settings**. You can also turn off the click after the count-in.
+5. **Beat challenge** creates a random 24-hit pattern. Aim for 75% on Easy, Normal and Expert. Each take earns up to 50 XP based on accuracy. The first scoring take for each lesson or difficulty earns 10 more. Each 100 XP adds a level.
+
+In **My takes** (the cassette icon), try a 30-second freestyle or review the five most recent recordings. These stay in memory in the current tab. Use the download arrow to save a WAV before reloading. You can remove individual takes with the trash icon. Changing modes or leaving the tab cancels an active recording and releases its microphone.
+
+The detector estimates three families from the onset, decay and frequency distribution. Both T and Tss count as hats, and K and PF count as snares. It cannot verify mouth position. Real voices, background percussion and device filtering can confuse it. The exercises draw on [Human Beatbox's basic lesson](https://www.humanbeatbox.com/wp-content/uploads/2014/10/Lesson-1-Lesson-Plan.pdf), [FootboxG's outward K demonstration](https://www.youtube.com/watch?v=BTWwO_Dh21g) and this [PF snare breakdown](https://learnbeatboxing.com/pf-snare-beatbox/).
+
+## Sing
 
 1. **Listen** plays the tune without using the microphone. Try *Neon Skies* for a 40-second round.
 2. **Start singing** asks for microphone access. Use headphones to prevent the backing track from reaching the mic. Wired headphones usually make timing easier.
@@ -34,7 +52,7 @@ Paste one phrase per line or import a plain-text or LRC file. LRC timestamps set
 
 With no lyrics, the game displays note names. It doesn't transcribe words or score pronunciation.
 
-The browser handles all processing. Mic audio is never saved. One imported track is kept in memory until replaced or the page reloads. Only personal best scores for the built-in songs are saved in local storage when available.
+The browser handles all processing. Singing mode never records mic audio. One imported track is kept in memory until replaced or the page reloads. Built-in song high scores, beatbox XP and best beatbox percentages are saved in local storage when available. Audio never leaves the browser through PitchPop.
 
 ## How it works
 
@@ -43,10 +61,12 @@ The browser handles all processing. Mic audio is never saved. One imported track
 - `src/audio.js` schedules playback using Web Audio and compensates for reported output latency. Device input lag and room acoustics can still affect short notes.
 - `src/scoring.js` awards full credit within 40 cents and partial credit within 90 cents. Hits require at least 50% of a note's available base points. The accuracy summary averages per-note credit before streak multipliers.
 - `src/stage.js` draws the pitch track and synchronizes word highlighting. The resting screen previews the first phrase. Each round starts from the beginning.
+- `src/beat-audio.js` synthesizes percussion and captures mono PCM with AudioWorklet or a ScriptProcessor fallback. `src/beat-detect.js` isolates short bursts, then compares their frequency bands. `src/takes.js` handles replay and WAV export.
+- `src/beat-score.js` matches each detected hit to at most one cue. Correct sounds within 55 ms score 100 points. The outer window awards 70 points up to 170 ms or the nearest neighboring midpoint. Wrong sounds and misses score zero. Extra attacks reduce the accuracy percentage.
 
 ## Verification
 
-Run `node --test` for the pitch, analysis, scoring and music tests. With the local server running, Playwright available to Node and Chrome installed, run `node scripts/browser-smoke.cjs` for a full browser round. Set `APP_URL` to test a different local port. The browser test injects a synthesized MediaStream, exercises file import and mic denial, and checks that tracks stop. The screenshots above use that synthetic singer. Physical microphones still need device testing.
+Run `node --test` for the audio, scoring and lesson tests. With Playwright available to Node and Chrome installed, run `node scripts/browser-smoke.cjs` against the local server for singing. Run `node scripts/beatbox-smoke.cjs` after building the standalone file for the beatbox walkthrough, recording, replay, downloads and negative checks. Set `APP_URL` to run either against a local server. The tests and screenshots use synthetic microphone streams. Physical microphones still need device testing.
 
 ## Where AI could help
 
